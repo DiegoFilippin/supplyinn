@@ -1,0 +1,353 @@
+<div class="cotacao-details-container" *ngIf="!loading; else loadingTemplate">
+  <!-- Header -->
+  <div class="header">
+    <div class="header-content">
+      <button mat-icon-button (click)="voltarParaLista()" class="back-button">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      
+      <div class="title-section">
+        <h1>{{ cotacao?.titulo }}</h1>
+        <div class="subtitle">
+          <span class="numero">{{ cotacao?.numero }}</span>
+          <mat-chip [color]="getStatusColor(cotacao?.status || '')" selected>
+            <mat-icon>{{ getStatusIcon(cotacao?.status || '') }}</mat-icon>
+            {{ cotacao?.status | titlecase }}
+          </mat-chip>
+        </div>
+      </div>
+      
+      <div class="header-actions">
+        <button mat-stroked-button (click)="exportarComparacao()">
+          <mat-icon>download</mat-icon>
+          Exportar
+        </button>
+        
+        <button mat-button [matMenuTriggerFor]="actionsMenu">
+          <mat-icon>more_vert</mat-icon>
+        </button>
+        
+        <mat-menu #actionsMenu="matMenu">
+          <button mat-menu-item (click)="editarCotacao()">
+            <mat-icon>edit</mat-icon>
+            Editar Cotação
+          </button>
+          <button mat-menu-item (click)="duplicarCotacao()">
+            <mat-icon>content_copy</mat-icon>
+            Duplicar
+          </button>
+          <mat-divider></mat-divider>
+          <button mat-menu-item (click)="finalizarCotacao()" *ngIf="cotacao?.status === 'ativa'">
+            <mat-icon>check_circle</mat-icon>
+            Finalizar
+          </button>
+          <button mat-menu-item (click)="cancelarCotacao()" *ngIf="cotacao?.status === 'ativa'" class="danger">
+            <mat-icon>cancel</mat-icon>
+            Cancelar
+          </button>
+        </mat-menu>
+      </div>
+    </div>
+  </div>
+
+  <!-- Informações Gerais -->
+  <div class="info-cards">
+    <mat-card class="info-card">
+      <mat-card-content>
+        <div class="info-item">
+          <mat-icon>calendar_today</mat-icon>
+          <div>
+            <span class="label">Data de Vencimento</span>
+            <span class="value">{{ cotacao?.dataVencimento | date:'dd/MM/yyyy' }}</span>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+    
+    <mat-card class="info-card">
+      <mat-card-content>
+        <div class="info-item">
+          <mat-icon>attach_money</mat-icon>
+          <div>
+            <span class="label">Valor Estimado</span>
+            <span class="value">{{ cotacao?.valorEstimado | currency:'BRL':'symbol':'1.2-2' }}</span>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+    
+    <mat-card class="info-card">
+      <mat-card-content>
+        <div class="info-item">
+          <mat-icon>business</mat-icon>
+          <div>
+            <span class="label">Propostas Recebidas</span>
+            <span class="value">{{ cotacao?.propostas?.length || 0 }}</span>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+    
+    <mat-card class="info-card melhor-proposta" *ngIf="getMelhorProposta() as melhorProposta">
+      <mat-card-content>
+        <div class="info-item">
+          <mat-icon>star</mat-icon>
+          <div>
+            <span class="label">Melhor Proposta</span>
+            <span class="value">{{ melhorProposta.valorTotal | currency:'BRL':'symbol':'1.2-2' }}</span>
+            <span class="fornecedor">{{ melhorProposta.fornecedorNome }}</span>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Tabs -->
+  <mat-tab-group [(selectedIndex)]="selectedTab" class="details-tabs">
+    <!-- Tab: Detalhes -->
+    <mat-tab label="Detalhes">
+      <div class="tab-content">
+        <div class="details-grid">
+          <!-- Informações da Cotação -->
+          <mat-card class="details-card">
+            <mat-card-header>
+              <mat-card-title>Informações da Cotação</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <div class="detail-row">
+                <span class="label">Categoria:</span>
+                <span class="value">{{ cotacao?.categoria }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Data de Criação:</span>
+                <span class="value">{{ cotacao?.dataCriacao | date:'dd/MM/yyyy HH:mm' }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Descrição:</span>
+                <span class="value description">{{ cotacao?.descricao }}</span>
+              </div>
+              <div class="detail-row" *ngIf="cotacao?.observacoes">
+                <span class="label">Observações:</span>
+                <span class="value">{{ cotacao?.observacoes }}</span>
+              </div>
+            </mat-card-content>
+          </mat-card>
+          
+          <!-- Informações do Hotel -->
+          <mat-card class="details-card">
+            <mat-card-header>
+              <mat-card-title>Hotel Solicitante</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <div class="detail-row">
+                <span class="label">Nome:</span>
+                <span class="value">{{ cotacao?.hotel?.nome }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">CNPJ:</span>
+                <span class="value">{{ cotacao?.hotel?.cnpj }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Endereço:</span>
+                <span class="value">{{ cotacao?.hotel?.endereco }}</span>
+              </div>
+            </mat-card-content>
+          </mat-card>
+        </div>
+        
+        <!-- Itens da Cotação -->
+        <mat-card class="items-card">
+          <mat-card-header>
+            <mat-card-title>Itens Solicitados</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="items-table-container">
+              <table mat-table [dataSource]="cotacao?.itens || []" class="items-table">
+                <ng-container matColumnDef="descricao">
+                  <th mat-header-cell *matHeaderCellDef>Descrição</th>
+                  <td mat-cell *matCellDef="let item">{{ item.descricao }}</td>
+                </ng-container>
+                
+                <ng-container matColumnDef="categoria">
+                  <th mat-header-cell *matHeaderCellDef>Categoria</th>
+                  <td mat-cell *matCellDef="let item">{{ item.categoria }}</td>
+                </ng-container>
+                
+                <ng-container matColumnDef="quantidade">
+                  <th mat-header-cell *matHeaderCellDef>Quantidade</th>
+                  <td mat-cell *matCellDef="let item">{{ item.quantidade }} {{ item.unidade }}</td>
+                </ng-container>
+                
+                <ng-container matColumnDef="especificacoes">
+                  <th mat-header-cell *matHeaderCellDef>Especificações</th>
+                  <td mat-cell *matCellDef="let item">{{ item.especificacoes || '-' }}</td>
+                </ng-container>
+                
+                <ng-container matColumnDef="valorEstimado">
+                  <th mat-header-cell *matHeaderCellDef>Valor Estimado</th>
+                  <td mat-cell *matCellDef="let item">
+                    {{ item.valorEstimado | currency:'BRL':'symbol':'1.2-2' }}
+                  </td>
+                </ng-container>
+                
+                <tr mat-header-row *matHeaderRowDef="['descricao', 'categoria', 'quantidade', 'especificacoes', 'valorEstimado']"></tr>
+                <tr mat-row *matRowDef="let row; columns: ['descricao', 'categoria', 'quantidade', 'especificacoes', 'valorEstimado'];"></tr>
+              </table>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-tab>
+    
+    <!-- Tab: Propostas -->
+    <mat-tab label="Propostas" [matBadge]="cotacao?.propostas?.length || 0">
+      <div class="tab-content">
+        <div class="propostas-grid">
+          <mat-card class="proposta-card" *ngFor="let proposta of cotacao?.propostas">
+            <mat-card-header>
+              <div mat-card-avatar class="fornecedor-avatar">
+                <mat-icon>business</mat-icon>
+              </div>
+              <mat-card-title>{{ proposta.fornecedorNome }}</mat-card-title>
+              <mat-card-subtitle>
+                <div class="rating">
+                  <mat-icon class="star">star</mat-icon>
+                  {{ proposta.fornecedorRating }}
+                </div>
+                <mat-chip [color]="getPropostaStatusColor(proposta.status)" selected>
+                  {{ proposta.status | titlecase }}
+                </mat-chip>
+              </mat-card-subtitle>
+            </mat-card-header>
+            
+            <mat-card-content>
+              <div class="proposta-info">
+                <div class="info-row">
+                  <span class="label">Valor Total:</span>
+                  <span class="value valor-total">{{ proposta.valorTotal | currency:'BRL':'symbol':'1.2-2' }}</span>
+                </div>
+                <div class="info-row">
+                  <span class="label">Prazo de Entrega:</span>
+                  <span class="value">{{ proposta.prazoEntrega }} dias</span>
+                </div>
+                <div class="info-row">
+                  <span class="label">Condições de Pagamento:</span>
+                  <span class="value">{{ proposta.condicoesPagamento }}</span>
+                </div>
+                <div class="info-row">
+                  <span class="label">Validade da Oferta:</span>
+                  <span class="value">{{ proposta.validadeOferta | date:'dd/MM/yyyy' }}</span>
+                </div>
+                <div class="info-row" *ngIf="proposta.observacoes">
+                  <span class="label">Observações:</span>
+                  <span class="value">{{ proposta.observacoes }}</span>
+                </div>
+              </div>
+            </mat-card-content>
+            
+            <mat-card-actions>
+              <button mat-button color="primary" (click)="aceitarProposta(proposta)" 
+                      [disabled]="proposta.status === 'aceita'">
+                <mat-icon>check</mat-icon>
+                Aceitar
+              </button>
+              <button mat-button color="warn" (click)="rejeitarProposta(proposta)"
+                      [disabled]="proposta.status === 'rejeitada'">
+                <mat-icon>close</mat-icon>
+                Rejeitar
+              </button>
+              <button mat-button (click)="solicitarEsclarecimento(proposta)">
+                <mat-icon>help</mat-icon>
+                Esclarecer
+              </button>
+            </mat-card-actions>
+          </mat-card>
+        </div>
+      </div>
+    </mat-tab>
+    
+    <!-- Tab: Comparação -->
+    <mat-tab label="Comparação">
+      <div class="tab-content">
+        <mat-card class="comparacao-card">
+          <mat-card-header>
+            <mat-card-title>Comparação de Propostas</mat-card-title>
+            <mat-card-subtitle>Compare os valores e condições de cada fornecedor</mat-card-subtitle>
+          </mat-card-header>
+          
+          <mat-card-content>
+            <div class="comparacao-table-container">
+              <table mat-table [dataSource]="cotacao?.itens || []" class="comparacao-table">
+                <!-- Coluna Item -->
+                <ng-container matColumnDef="item">
+                  <th mat-header-cell *matHeaderCellDef>Item</th>
+                  <td mat-cell *matCellDef="let item">{{ item.descricao }}</td>
+                </ng-container>
+                
+                <!-- Coluna Especificação -->
+                <ng-container matColumnDef="especificacao">
+                  <th mat-header-cell *matHeaderCellDef>Especificação</th>
+                  <td mat-cell *matCellDef="let item">{{ item.especificacoes || '-' }}</td>
+                </ng-container>
+                
+                <!-- Coluna Quantidade -->
+                <ng-container matColumnDef="quantidade">
+                  <th mat-header-cell *matHeaderCellDef>Qtd</th>
+                  <td mat-cell *matCellDef="let item">{{ item.quantidade }} {{ item.unidade }}</td>
+                </ng-container>
+                
+                <!-- Colunas dinâmicas para cada fornecedor -->
+                <ng-container *ngFor="let proposta of cotacao?.propostas" [matColumnDef]="proposta.fornecedorNome">
+                  <th mat-header-cell *matHeaderCellDef>
+                    <div class="fornecedor-header">
+                      <span>{{ proposta.fornecedorNome }}</span>
+                      <div class="fornecedor-total">
+                        {{ proposta.valorTotal | currency:'BRL':'symbol':'1.2-2' }}
+                      </div>
+                    </div>
+                  </th>
+                  <td mat-cell *matCellDef="let item" [class.melhor-valor]="getValorItemProposta(item.id, proposta) === getMenorValorItem(item.id)">
+                    {{ getValorItemProposta(item.id, proposta) | currency:'BRL':'symbol':'1.2-2' }}
+                  </td>
+                </ng-container>
+                
+                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+              </table>
+            </div>
+            
+            <!-- Resumo da Comparação -->
+            <div class="comparacao-resumo">
+              <h3>Resumo da Comparação</h3>
+              <div class="resumo-grid">
+                <div class="resumo-item" *ngFor="let proposta of cotacao?.propostas">
+                  <div class="fornecedor-nome">{{ proposta.fornecedorNome }}</div>
+                  <div class="valor-total">{{ proposta.valorTotal | currency:'BRL':'symbol':'1.2-2' }}</div>
+                  <div class="prazo">{{ proposta.prazoEntrega }} dias</div>
+                  <div class="rating">
+                    <mat-icon class="star">star</mat-icon>
+                    {{ proposta.fornecedorRating }}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</div>
+
+<!-- Loading Template -->
+<ng-template #loadingTemplate>
+  <div class="loading-container">
+    <mat-card class="loading-card">
+      <mat-card-content>
+        <div class="loading-content">
+          <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+          <p>Carregando detalhes da cotação...</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</ng-template>

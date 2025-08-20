@@ -1,0 +1,807 @@
+// Variáveis
+$primary-color: #2563EB;
+$success-color: #10B981;
+$warning-color: #F59E0B;
+$error-color: #EF4444;
+$background-color: #F8FAFC;
+$card-background: #FFFFFF;
+$text-primary: #1F2937;
+$text-secondary: #6B7280;
+$border-color: #E5E7EB;
+$shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+$shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+
+// Container principal
+.cotacao-form-container {
+  min-height: 100vh;
+  background-color: $background-color;
+  padding: 0;
+
+  // Header
+  .form-header {
+    background: $card-background;
+    border-bottom: 1px solid $border-color;
+    padding: 1.5rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: $shadow;
+
+    .header-content {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+
+      .back-button {
+        color: $text-secondary;
+        
+        &:hover {
+          color: $primary-color;
+          background-color: rgba($primary-color, 0.1);
+        }
+
+  // Correções de layout para mat-form-field
+  ::ng-deep {
+    .mat-form-field {
+      width: 100%;
+      
+      &.mat-form-field-appearance-outline {
+        .mat-form-field-wrapper {
+          margin: 0;
+          padding-bottom: 1.25em;
+        }
+        
+        .mat-form-field-flex {
+          align-items: center;
+          min-height: 56px;
+          padding: 0 12px;
+        }
+        
+        .mat-form-field-outline {
+          top: 0;
+        }
+        
+        .mat-form-field-infix {
+          padding: 16px 0;
+          border-top: none;
+          flex: 1;
+          min-width: 0;
+        }
+        
+        .mat-form-field-prefix,
+        .mat-form-field-suffix {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: auto;
+          min-width: 24px;
+          height: 24px;
+          
+          mat-icon {
+            font-size: 20px;
+            width: 20px;
+            height: 20px;
+            line-height: 20px;
+          }
+        }
+        
+        .mat-form-field-prefix {
+          margin-right: 8px;
+        }
+        
+        .mat-form-field-suffix {
+          margin-left: 8px;
+        }
+        
+        // Correções específicas para inputs de data
+        &.mat-datepicker-input {
+          .mat-form-field-suffix {
+            mat-datepicker-toggle {
+              .mat-icon-button {
+                width: 24px;
+                height: 24px;
+                line-height: 24px;
+                
+                mat-icon {
+                  font-size: 18px;
+                  width: 18px;
+                  height: 18px;
+                }
+              }
+            }
+          }
+        }
+        
+        // Correções para select
+        &.mat-form-field-type-mat-select {
+          .mat-form-field-suffix {
+            .mat-select-arrow-wrapper {
+              transform: none;
+              
+              .mat-select-arrow {
+                margin: 0;
+                border-left: 5px solid transparent;
+                border-right: 5px solid transparent;
+                border-top: 5px solid;
+                width: 0;
+                height: 0;
+              }
+            }
+          }
+        }
+      }
+      
+      // Correções para textarea
+      &.mat-form-field-type-mat-textarea {
+        .mat-form-field-infix {
+          padding: 12px 0;
+        }
+        
+        textarea {
+          resize: vertical;
+          min-height: 80px;
+        }
+      }
+    }
+    
+    // Responsividade
+    @media (max-width: 768px) {
+      .mat-form-field {
+        &.mat-form-field-appearance-outline {
+          .mat-form-field-flex {
+            min-height: 48px;
+            padding: 0 8px;
+          }
+          
+          .mat-form-field-infix {
+            padding: 12px 0;
+          }
+          
+          .mat-form-field-prefix,
+          .mat-form-field-suffix {
+            min-width: 20px;
+            
+            mat-icon {
+              font-size: 18px;
+              width: 18px;
+              height: 18px;
+            }
+          }
+        }
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .mat-form-field {
+        &.mat-form-field-appearance-outline {
+          .mat-form-field-flex {
+            min-height: 44px;
+            padding: 0 6px;
+          }
+          
+          .mat-form-field-prefix,
+          .mat-form-field-suffix {
+            margin-left: 4px;
+            margin-right: 4px;
+          }
+        }
+      }
+    }
+  }
+      }
+
+      .header-text {
+        h1 {
+          margin: 0;
+          font-size: 1.5rem;
+          font-weight: 600;
+          color: $text-primary;
+        }
+
+        p {
+          margin: 0.25rem 0 0 0;
+          color: $text-secondary;
+          font-size: 0.875rem;
+        }
+      }
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 1rem;
+
+      button {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+    }
+  }
+
+  // Progress bar para salvamento
+  .saving-progress {
+    position: sticky;
+    top: 73px;
+    z-index: 99;
+  }
+
+  // Stepper
+  .cotacao-stepper {
+    background: transparent;
+    padding: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+
+    // Customização do stepper header
+    ::ng-deep {
+      .mat-stepper-horizontal {
+        .mat-stepper-header {
+          padding: 1rem;
+          border-radius: 8px;
+          margin: 0 0.5rem;
+          background: $card-background;
+          box-shadow: $shadow;
+          transition: all 0.3s ease;
+
+          &.cdk-keyboard-focused,
+          &.cdk-program-focused {
+            background-color: rgba($primary-color, 0.05);
+          }
+
+          .mat-stepper-icon {
+            background-color: $text-secondary;
+            color: white;
+            width: 32px;
+            height: 32px;
+
+            &.mat-stepper-icon-selected {
+              background-color: $primary-color;
+            }
+
+            &.mat-stepper-icon-state-done {
+              background-color: $success-color;
+            }
+          }
+
+          .mat-stepper-label {
+            font-weight: 500;
+            color: $text-primary;
+          }
+        }
+      }
+
+      .mat-stepper-content {
+        margin-top: 2rem;
+      }
+    }
+  }
+
+  // Formulários dos steps
+  .step-form {
+    .step-card {
+      background: $card-background;
+      border-radius: 12px;
+      box-shadow: $shadow-lg;
+      border: 1px solid $border-color;
+      margin-bottom: 2rem;
+
+      .mat-card-header {
+        background: linear-gradient(135deg, rgba($primary-color, 0.05) 0%, rgba($primary-color, 0.02) 100%);
+        border-bottom: 1px solid $border-color;
+        padding: 1.5rem;
+        border-radius: 12px 12px 0 0;
+
+        .mat-card-title {
+          display: flex;
+          align-items: center;
+          gap: 0.75rem;
+          font-size: 1.25rem;
+          font-weight: 600;
+          color: $text-primary;
+          margin: 0;
+
+          mat-icon {
+            color: $primary-color;
+            font-size: 1.5rem;
+            width: 1.5rem;
+            height: 1.5rem;
+          }
+        }
+
+        .mat-card-subtitle {
+          color: $text-secondary;
+          margin: 0.5rem 0 0 2.25rem;
+          font-size: 0.875rem;
+        }
+      }
+
+      .mat-card-content {
+        padding: 2rem;
+      }
+    }
+
+    // Grid de formulário
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+
+      .full-width {
+        grid-column: 1 / -1;
+      }
+    }
+
+    // Ações dos steps
+    .step-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0 1rem;
+
+      button {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.5rem;
+        font-weight: 500;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+
+        &:not(:disabled):hover {
+          transform: translateY(-1px);
+          box-shadow: $shadow-lg;
+        }
+      }
+    }
+  }
+
+  // Tabela de itens
+  .items-table-container {
+    overflow-x: auto;
+    border: 1px solid $border-color;
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+
+    .items-table {
+      width: 100%;
+      background: $card-background;
+
+      .mat-header-cell {
+        background-color: rgba($primary-color, 0.05);
+        color: $text-primary;
+        font-weight: 600;
+        border-bottom: 2px solid $primary-color;
+      }
+
+      .mat-cell {
+        border-bottom: 1px solid $border-color;
+        padding: 0.5rem;
+
+        .table-field {
+          width: 100%;
+          margin: 0;
+
+          .mat-form-field-wrapper {
+            padding-bottom: 0;
+          }
+
+          .mat-form-field-underline {
+            display: none;
+          }
+        }
+      }
+
+      .mat-row {
+        &:hover {
+          background-color: rgba($primary-color, 0.02);
+        }
+      }
+    }
+  }
+
+  // Seção adicionar item
+  .add-item-section {
+    display: flex;
+    justify-content: center;
+    margin: 1.5rem 0;
+
+    .add-item-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      border: 2px dashed $border-color;
+      border-radius: 8px;
+      color: $text-secondary;
+      transition: all 0.3s ease;
+
+      &:hover {
+        border-color: $primary-color;
+        color: $primary-color;
+        background-color: rgba($primary-color, 0.05);
+      }
+    }
+  }
+
+  // Resumo dos itens
+  .items-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    background-color: rgba($primary-color, 0.05);
+    border-radius: 8px;
+    margin-top: 1.5rem;
+
+    .summary-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.25rem;
+
+      .label {
+        font-size: 0.875rem;
+        color: $text-secondary;
+        font-weight: 500;
+      }
+
+      .value {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: $text-primary;
+      }
+    }
+  }
+
+  // Seleção de fornecedores
+  .send-all-option {
+    padding: 1rem;
+    background-color: rgba($primary-color, 0.05);
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+
+    .help-text {
+      margin: 0.5rem 0 0 0;
+      font-size: 0.875rem;
+      color: $text-secondary;
+    }
+  }
+
+  .manual-selection {
+    transition: opacity 0.3s ease;
+
+    &.disabled {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    h3 {
+      margin: 1.5rem 0 1rem 0;
+      color: $text-primary;
+      font-size: 1.125rem;
+      font-weight: 600;
+    }
+
+    .search-field {
+      width: 100%;
+      margin-bottom: 1.5rem;
+    }
+  }
+
+  // Opções do autocomplete
+  .fornecedor-option {
+    .fornecedor-name {
+      font-weight: 500;
+      color: $text-primary;
+    }
+
+    .fornecedor-details {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.25rem;
+      font-size: 0.875rem;
+      color: $text-secondary;
+
+      .rating {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+
+        .star-icon {
+          color: $warning-color;
+          font-size: 1rem;
+          width: 1rem;
+          height: 1rem;
+        }
+      }
+    }
+  }
+
+  // Fornecedores selecionados
+  .selected-fornecedores {
+    margin: 1.5rem 0;
+
+    h4 {
+      margin: 0 0 1rem 0;
+      color: $text-primary;
+      font-weight: 600;
+    }
+
+    .fornecedores-chips {
+      .mat-chip-set {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+
+      .mat-chip {
+        background-color: rgba($primary-color, 0.1);
+        color: $primary-color;
+        border: 1px solid rgba($primary-color, 0.3);
+        font-weight: 500;
+
+        mat-icon {
+          color: $primary-color;
+        }
+      }
+    }
+  }
+
+  // Seções de revisão
+  .review-section {
+    margin-bottom: 2rem;
+
+    h3 {
+      margin: 0 0 1rem 0;
+      color: $text-primary;
+      font-size: 1.125rem;
+      font-weight: 600;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid $primary-color;
+    }
+
+    .review-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1rem;
+
+      .review-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+
+        &.full-width {
+          grid-column: 1 / -1;
+        }
+
+        .label {
+          font-size: 0.875rem;
+          color: $text-secondary;
+          font-weight: 500;
+        }
+
+        .value {
+          color: $text-primary;
+          font-weight: 500;
+        }
+      }
+    }
+  }
+
+  // Cards de revisão de itens
+  .items-review {
+    display: grid;
+    gap: 1rem;
+    margin-bottom: 1rem;
+
+    .item-card {
+      background-color: rgba($primary-color, 0.02);
+      border: 1px solid $border-color;
+      border-radius: 8px;
+      padding: 1rem;
+
+      .item-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.5rem;
+
+        .item-number {
+          font-size: 0.875rem;
+          color: $text-secondary;
+          font-weight: 500;
+        }
+
+        .item-value {
+          font-weight: 600;
+          color: $success-color;
+        }
+      }
+
+      .item-details {
+        p {
+          margin: 0.25rem 0;
+          font-size: 0.875rem;
+          color: $text-primary;
+
+          &:first-child {
+            margin-top: 0;
+          }
+
+          &:last-child {
+            margin-bottom: 0;
+          }
+        }
+      }
+    }
+  }
+
+  .total-review {
+    text-align: right;
+    padding: 1rem;
+    background-color: rgba($success-color, 0.1);
+    border-radius: 8px;
+    color: $success-color;
+    font-size: 1.125rem;
+  }
+
+  // Informações de envio
+  .send-all-info {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem;
+    background-color: rgba($primary-color, 0.1);
+    border-radius: 8px;
+    color: $primary-color;
+    font-weight: 500;
+
+    mat-icon {
+      color: $primary-color;
+    }
+  }
+
+  .selected-review {
+    .fornecedores-list {
+      margin-top: 0.5rem;
+      font-weight: 500;
+      color: $text-primary;
+    }
+  }
+
+  // Seção de confirmação
+  .confirmation-section {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    background-color: rgba($warning-color, 0.1);
+    border: 1px solid rgba($warning-color, 0.3);
+    border-radius: 8px;
+
+    .mat-checkbox {
+      font-weight: 500;
+      color: $text-primary;
+    }
+  }
+
+  // Responsividade
+  @media (max-width: 768px) {
+    .form-header {
+      padding: 1rem;
+      flex-direction: column;
+      gap: 1rem;
+      align-items: flex-start;
+
+      .header-actions {
+        width: 100%;
+        justify-content: flex-end;
+      }
+    }
+
+    .cotacao-stepper {
+      padding: 1rem;
+
+      ::ng-deep {
+        .mat-stepper-horizontal {
+          .mat-stepper-header {
+            margin: 0 0.25rem;
+            padding: 0.75rem;
+
+            .mat-stepper-label {
+              font-size: 0.875rem;
+            }
+          }
+        }
+      }
+    }
+
+    .step-form {
+      .step-card {
+        .mat-card-content {
+          padding: 1rem;
+        }
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+
+      .step-actions {
+        flex-direction: column;
+        
+        button {
+          width: 100%;
+          justify-content: center;
+        }
+      }
+    }
+
+    .items-summary {
+      flex-direction: column;
+      gap: 1rem;
+
+      .summary-item {
+        width: 100%;
+        flex-direction: row;
+        justify-content: space-between;
+      }
+    }
+
+    .review-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .items-table-container {
+      .items-table {
+        font-size: 0.875rem;
+
+        .mat-header-cell,
+        .mat-cell {
+          padding: 0.25rem;
+        }
+      }
+    }
+  }
+}
+
+// Customizações globais para este componente
+::ng-deep {
+  // Snackbar customizado
+  .success-snackbar {
+    background-color: $success-color !important;
+    color: white !important;
+  }
+
+  .error-snackbar {
+    background-color: $error-color !important;
+    color: white !important;
+  }
+
+  // Progress spinner no botão
+  .mat-progress-spinner {
+    &.mat-progress-spinner {
+      circle {
+        stroke: currentColor;
+      }
+    }
+  }
+
+  // Customização do datepicker
+  .mat-datepicker-content {
+    border-radius: 8px;
+    box-shadow: $shadow-lg;
+  }
+
+  // Customização do autocomplete
+  .mat-autocomplete-panel {
+    border-radius: 8px;
+    box-shadow: $shadow-lg;
+    max-height: 300px;
+  }
+}

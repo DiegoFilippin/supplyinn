@@ -1,0 +1,151 @@
+<div class="min-h-screen bg-gray-50" *ngIf="currentUser; else loginTemplate">
+  <!-- Top Navigation Bar -->
+  <mat-toolbar class="bg-white shadow-sm border-b border-gray-200 fixed top-0 z-50">
+    <div class="flex items-center justify-between w-full">
+      <!-- Left side - Logo and Menu Toggle -->
+      <div class="flex items-center space-x-4">
+        <button 
+          mat-icon-button 
+          (click)="toggleSidenav()"
+          class="text-gray-600 hover:text-blue-600">
+          <mat-icon>menu</mat-icon>
+        </button>
+        
+        <div class="flex items-center space-x-2">
+          <mat-icon class="text-blue-600">hotel</mat-icon>
+          <span class="text-xl font-bold text-gray-800">SupplyINN</span>
+        </div>
+      </div>
+
+      <!-- Right side - User menu and notifications -->
+      <div class="flex items-center space-x-3">
+        <!-- Notifications -->
+        <button 
+          mat-icon-button 
+          [matBadge]="notificationCount" 
+          matBadgeColor="warn"
+          [matBadgeHidden]="notificationCount === 0"
+          class="text-gray-600 hover:text-blue-600">
+          <mat-icon>notifications</mat-icon>
+        </button>
+
+        <!-- User Menu -->
+        <button 
+          mat-button 
+          [matMenuTriggerFor]="userMenu"
+          class="flex items-center space-x-2 text-gray-700 hover:text-blue-600">
+          <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center">
+            <span class="text-white text-sm font-medium">{{ getUserInitials() }}</span>
+          </div>
+          <span class="hidden md:block">{{ currentUser?.user_metadata?.['nome'] || 'Usuário' }}</span>
+          <mat-icon class="text-sm">expand_more</mat-icon>
+        </button>
+
+        <mat-menu #userMenu="matMenu">
+          <button mat-menu-item routerLink="/perfil">
+            <mat-icon>person</mat-icon>
+            <span>Meu Perfil</span>
+          </button>
+          <button mat-menu-item routerLink="/configuracoes">
+            <mat-icon>settings</mat-icon>
+            <span>Configurações</span>
+          </button>
+          <mat-divider></mat-divider>
+          <button mat-menu-item (click)="logout()">
+            <mat-icon>logout</mat-icon>
+            <span>Sair</span>
+          </button>
+        </mat-menu>
+      </div>
+    </div>
+  </mat-toolbar>
+
+  <!-- Sidebar Navigation -->
+  <mat-sidenav-container class="pt-16 min-h-screen">
+    <mat-sidenav 
+      #sidenav 
+      mode="side" 
+      [opened]="sidenavOpened"
+      class="w-64 bg-white border-r border-gray-200">
+      
+      <nav class="p-4">
+        <div class="space-y-2">
+          <!-- Dashboard -->
+          <a 
+            routerLink="/dashboard" 
+            routerLinkActive="bg-blue-50 text-blue-600 border-r-2 border-blue-600"
+            class="flex items-center space-x-3 px-3 py-2 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
+            <mat-icon class="text-xl">dashboard</mat-icon>
+            <span class="font-medium">Dashboard</span>
+          </a>
+
+          <!-- Cotações -->
+          <div class="space-y-1">
+            <a 
+              routerLink="/cotacoes" 
+              routerLinkActive="bg-blue-50 text-blue-600 border-r-2 border-blue-600"
+              class="flex items-center space-x-3 px-3 py-2 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
+              <mat-icon class="text-xl">request_quote</mat-icon>
+              <span class="font-medium">Cotações</span>
+            </a>
+            
+            <a 
+              routerLink="/cotacoes/nova" 
+              class="flex items-center space-x-3 px-3 py-2 ml-6 rounded-lg text-gray-600 hover:bg-gray-50 text-sm transition-colors">
+              <mat-icon class="text-lg">add_circle_outline</mat-icon>
+              <span>Nova Cotação</span>
+            </a>
+          </div>
+
+          <!-- Fornecedores -->
+          <a 
+            routerLink="/fornecedores" 
+            routerLinkActive="bg-blue-50 text-blue-600 border-r-2 border-blue-600"
+            class="flex items-center space-x-3 px-3 py-2 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
+            <mat-icon class="text-xl">business</mat-icon>
+            <span class="font-medium">Fornecedores</span>
+          </a>
+
+          <!-- Relatórios -->
+          <a 
+            routerLink="/relatorios" 
+            routerLinkActive="bg-blue-50 text-blue-600 border-r-2 border-blue-600"
+            class="flex items-center space-x-3 px-3 py-2 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
+            <mat-icon class="text-xl">analytics</mat-icon>
+            <span class="font-medium">Relatórios</span>
+          </a>
+
+          <!-- Configurações -->
+          <a 
+            routerLink="/configuracoes" 
+            routerLinkActive="bg-blue-50 text-blue-600 border-r-2 border-blue-600"
+            class="flex items-center space-x-3 px-3 py-2 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
+            <mat-icon class="text-xl">settings</mat-icon>
+            <span class="font-medium">Configurações</span>
+          </a>
+        </div>
+
+        <!-- Hotel Info Section -->
+        <div class="mt-8 p-3 bg-gray-50 rounded-lg" *ngIf="currentHotel">
+          <div class="flex items-center space-x-2 mb-2">
+            <mat-icon class="text-blue-600">hotel</mat-icon>
+            <span class="font-medium text-gray-800 text-sm">{{ currentHotel.nome }}</span>
+          </div>
+          <p class="text-xs text-gray-600">{{ currentHotel.cidade }}, {{ currentHotel.estado }}</p>
+        </div>
+      </nav>
+    </mat-sidenav>
+
+    <!-- Main Content Area -->
+    <mat-sidenav-content class="bg-gray-50 min-h-screen">
+      <main class="p-6">
+        <router-outlet></router-outlet>
+      </main>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+</div>
+
+<!-- Login Template -->
+<ng-template #loginTemplate>
+  <router-outlet></router-outlet>
+</ng-template>

@@ -1,0 +1,287 @@
+<div class="cotacoes-container">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">
+        <mat-icon>assignment</mat-icon>
+        Gestão de Cotações
+      </h1>
+      <p class="page-subtitle">Gerencie todas as cotações do seu hotel</p>
+    </div>
+    <div class="header-actions">
+      <button mat-raised-button color="primary" routerLink="/cotacoes/nova">
+        <mat-icon>add</mat-icon>
+        Nova Cotação
+      </button>
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  <mat-card class="filters-card">
+    <mat-card-content>
+      <h3 class="filters-title">Filtros e Busca</h3>
+      <div class="filters-container">
+        <!-- Campo de busca -->
+        <div class="search-section">
+          <mat-form-field appearance="outline" class="search-field">
+            <mat-label>Buscar cotações</mat-label>
+            <input matInput [formControl]="searchControl" placeholder="Digite para buscar...">
+            <mat-icon matSuffix>search</mat-icon>
+          </mat-form-field>
+        </div>
+        
+        <!-- Filtros e ações -->
+        <div class="filters-section">
+          <div class="filter-fields">
+            <mat-form-field appearance="outline" class="filter-field">
+              <mat-label>Status</mat-label>
+              <mat-select [formControl]="statusFilter">
+                <mat-option value="">Todos os Status</mat-option>
+                <mat-option *ngFor="let status of statusOptions" [value]="status.value">
+                  {{ status.label }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="filter-field">
+              <mat-label>Categoria</mat-label>
+              <mat-select [formControl]="categoriaFilter">
+                <mat-option value="">Todas as Categorias</mat-option>
+                <mat-option *ngFor="let categoria of categoriaOptions" [value]="categoria.value">
+                  {{ categoria.label }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+
+          <div class="filter-actions">
+            <button mat-stroked-button (click)="clearFilters()" class="clear-filters-btn">
+              <mat-icon>clear</mat-icon>
+              <span class="btn-text">Limpar Filtros</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Estatísticas Rápidas -->
+  <div class="stats-grid">
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <div class="stat-content">
+          <mat-icon class="stat-icon primary">assignment</mat-icon>
+          <div class="stat-info">
+            <span class="stat-number">{{ totalCotacoes }}</span>
+            <span class="stat-label">Total de Cotações</span>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <div class="stat-content">
+          <mat-icon class="stat-icon success">check_circle</mat-icon>
+          <div class="stat-info">
+            <span class="stat-number">{{ getStatusCount('publicada') }}</span>
+            <span class="stat-label">Publicadas</span>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <div class="stat-content">
+          <mat-icon class="stat-icon warning">schedule</mat-icon>
+          <div class="stat-info">
+            <span class="stat-number">{{ getStatusCount('em_andamento') }}</span>
+            <span class="stat-label">Em Andamento</span>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <div class="stat-content">
+          <mat-icon class="stat-icon info">done_all</mat-icon>
+          <div class="stat-info">
+            <span class="stat-number">{{ getStatusCount('finalizada') }}</span>
+            <span class="stat-label">Finalizadas</span>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Tabela de Cotações -->
+  <mat-card class="table-card">
+    <mat-card-header>
+      <mat-card-title>Lista de Cotações</mat-card-title>
+      <mat-card-subtitle>{{ dataSource.filteredData.length }} cotações encontradas</mat-card-subtitle>
+    </mat-card-header>
+    
+    <mat-card-content>
+      <div class="table-container">
+        <table mat-table [dataSource]="dataSource" matSort class="cotacoes-table">
+          <!-- Coluna Número -->
+          <ng-container matColumnDef="numero">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Número</th>
+            <td mat-cell *matCellDef="let cotacao">
+              <div class="numero-cell">
+                <span class="numero-text">{{ cotacao.numero }}</span>
+                <mat-chip-set *ngIf="isVencimentoProximo(cotacao.dataVencimento) || isVencida(cotacao.dataVencimento)">
+                  <mat-chip [color]="isVencida(cotacao.dataVencimento) ? 'warn' : 'accent'" selected>
+                    <mat-icon matChipAvatar>{{ isVencida(cotacao.dataVencimento) ? 'error' : 'warning' }}</mat-icon>
+                    {{ isVencida(cotacao.dataVencimento) ? 'Vencida' : 'Vence em breve' }}
+                  </mat-chip>
+                </mat-chip-set>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Coluna Título -->
+          <ng-container matColumnDef="titulo">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Título</th>
+            <td mat-cell *matCellDef="let cotacao">
+              <div class="titulo-cell">
+                <span class="titulo-text">{{ cotacao.titulo }}</span>
+                <span class="descricao-text" *ngIf="cotacao.descricao">{{ cotacao.descricao }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Coluna Categoria -->
+          <ng-container matColumnDef="categoria">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Categoria</th>
+            <td mat-cell *matCellDef="let cotacao">
+              <mat-chip-set>
+                <mat-chip selected>{{ getCategoriaLabel(cotacao.categoria_id) }}</mat-chip>
+              </mat-chip-set>
+            </td>
+          </ng-container>
+
+          <!-- Coluna Status -->
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+            <td mat-cell *matCellDef="let cotacao">
+              <mat-chip-set>
+                <mat-chip [color]="getStatusColor(cotacao.status)" selected>
+                  {{ getStatusLabel(cotacao.status) }}
+                </mat-chip>
+              </mat-chip-set>
+            </td>
+          </ng-container>
+
+          <!-- Coluna Data de Vencimento -->
+          <ng-container matColumnDef="dataVencimento">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Vencimento</th>
+            <td mat-cell *matCellDef="let cotacao">
+              <div class="data-cell">
+                <span class="data-text">{{ cotacao.dataVencimento | date:'dd/MM/yyyy' }}</span>
+                <span class="data-hora">{{ cotacao.dataVencimento | date:'HH:mm' }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Coluna Propostas -->
+          <ng-container matColumnDef="propostas">
+            <th mat-header-cell *matHeaderCellDef>Propostas</th>
+            <td mat-cell *matCellDef="let cotacao">
+              <div class="propostas-cell">
+                <mat-icon [matBadge]="getPropostasCount(cotacao.id)" 
+                         [matBadgeHidden]="getPropostasCount(cotacao.id) === 0"
+                         matBadgeColor="accent">mail</mat-icon>
+                <span class="propostas-text">{{ getPropostasCount(cotacao.id) }} proposta(s)</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Coluna Valor Estimado -->
+          <ng-container matColumnDef="valorEstimado">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Valor Estimado</th>
+            <td mat-cell *matCellDef="let cotacao">
+              <span class="valor-text">{{ cotacao.valorEstimado | currency:'BRL':'symbol':'1.2-2' }}</span>
+            </td>
+          </ng-container>
+
+          <!-- Coluna Ações -->
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Ações</th>
+            <td mat-cell *matCellDef="let cotacao">
+              <div class="actions-cell">
+                <button mat-icon-button 
+                        [routerLink]="['/cotacoes', cotacao.id]"
+                        matTooltip="Ver detalhes">
+                  <mat-icon>visibility</mat-icon>
+                </button>
+                
+                <button mat-icon-button 
+                        [routerLink]="['/cotacoes', cotacao.id, 'editar']"
+                        matTooltip="Editar"
+                        [disabled]="cotacao.status === 'finalizada' || cotacao.status === 'cancelada'">
+                  <mat-icon>edit</mat-icon>
+                </button>
+
+                <button mat-icon-button 
+                        [matMenuTriggerFor]="actionsMenu"
+                        matTooltip="Mais ações">
+                  <mat-icon>more_vert</mat-icon>
+                </button>
+
+                <mat-menu #actionsMenu="matMenu">
+                  <button mat-menu-item (click)="duplicarCotacao(cotacao)">
+                    <mat-icon>content_copy</mat-icon>
+                    <span>Duplicar</span>
+                  </button>
+                  <button mat-menu-item (click)="exportarCotacao(cotacao)">
+                    <mat-icon>download</mat-icon>
+                    <span>Exportar</span>
+                  </button>
+                  <mat-divider></mat-divider>
+                  <button mat-menu-item 
+                          (click)="cancelarCotacao(cotacao)"
+                          [disabled]="cotacao.status === 'finalizada' || cotacao.status === 'cancelada'"
+                          class="warn-action">
+                    <mat-icon>cancel</mat-icon>
+                    <span>Cancelar</span>
+                  </button>
+                </mat-menu>
+              </div>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+
+        <!-- Loading State -->
+        <div *ngIf="isLoading" class="loading-container">
+          <mat-spinner diameter="50"></mat-spinner>
+          <p>Carregando cotações...</p>
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="!isLoading && dataSource.filteredData.length === 0" class="empty-state">
+          <mat-icon class="empty-icon">assignment</mat-icon>
+          <h3>Nenhuma cotação encontrada</h3>
+          <p>Não há cotações que correspondam aos filtros aplicados.</p>
+          <button mat-raised-button color="primary" routerLink="/cotacoes/nova">
+            <mat-icon>add</mat-icon>
+            Criar primeira cotação
+          </button>
+        </div>
+      </div>
+
+      <!-- Paginação -->
+      <mat-paginator 
+        [pageSizeOptions]="[5, 10, 25, 50]"
+        [pageSize]="10"
+        showFirstLastButtons
+        aria-label="Selecionar página de cotações">
+      </mat-paginator>
+    </mat-card-content>
+  </mat-card>
+</div>

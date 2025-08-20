@@ -1,0 +1,439 @@
+<div class="cotacao-form-container">
+  <!-- Header -->
+  <div class="form-header">
+    <div class="header-content">
+      <button mat-icon-button (click)="onCancel()" class="back-button">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <div class="header-text">
+        <h1>Nova Cotação</h1>
+        <p>Crie uma nova cotação seguindo os passos abaixo</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button mat-stroked-button (click)="saveDraft()" [disabled]="isSaving">
+        <mat-icon>save</mat-icon>
+        Salvar Rascunho
+      </button>
+    </div>
+  </div>
+
+  <!-- Progress Bar -->
+  <mat-progress-bar 
+    *ngIf="isSaving" 
+    mode="indeterminate" 
+    class="saving-progress">
+  </mat-progress-bar>
+
+  <!-- Stepper -->
+  <mat-stepper #stepper orientation="horizontal" linear class="cotacao-stepper">
+    
+    <!-- Step 1: Informações Básicas -->
+    <mat-step [stepControl]="informacoesBasicasForm" label="Informações Básicas">
+      <form [formGroup]="informacoesBasicasForm" class="step-form">
+        <mat-card class="step-card">
+          <mat-card-header>
+            <mat-card-title>
+              <mat-icon>info</mat-icon>
+              Informações Básicas da Cotação
+            </mat-card-title>
+            <mat-card-subtitle>
+              Defina as informações principais da sua cotação
+            </mat-card-subtitle>
+          </mat-card-header>
+          
+          <mat-card-content>
+            <div class="form-grid">
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Título da Cotação</mat-label>
+                <input matInput formControlName="titulo" placeholder="Ex: Produtos de limpeza - Janeiro 2024">
+                <mat-error *ngIf="informacoesBasicasForm.get('titulo')?.hasError('required')">
+                  Título é obrigatório
+                </mat-error>
+                <mat-error *ngIf="informacoesBasicasForm.get('titulo')?.hasError('minlength')">
+                  Título deve ter pelo menos 5 caracteres
+                </mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Categoria</mat-label>
+                <mat-select formControlName="categoria">
+                  <mat-option *ngFor="let categoria of categoriaOptions" [value]="categoria.value">
+                    {{ categoria.label }}
+                  </mat-option>
+                </mat-select>
+                <mat-error *ngIf="informacoesBasicasForm.get('categoria')?.hasError('required')">
+                  Categoria é obrigatória
+                </mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Data de Vencimento</mat-label>
+                <input matInput [matDatepicker]="picker" formControlName="dataVencimento" [min]="minDate">
+                <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+                <mat-datepicker #picker></mat-datepicker>
+                <mat-error *ngIf="informacoesBasicasForm.get('dataVencimento')?.hasError('required')">
+                  Data de vencimento é obrigatória
+                </mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Descrição</mat-label>
+                <textarea matInput formControlName="descricao" rows="4" 
+                         placeholder="Descreva detalhadamente os produtos ou serviços necessários..."></textarea>
+                <mat-error *ngIf="informacoesBasicasForm.get('descricao')?.hasError('required')">
+                  Descrição é obrigatória
+                </mat-error>
+                <mat-error *ngIf="informacoesBasicasForm.get('descricao')?.hasError('minlength')">
+                  Descrição deve ter pelo menos 10 caracteres
+                </mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Observações (Opcional)</mat-label>
+                <textarea matInput formControlName="observacoes" rows="3" 
+                         placeholder="Informações adicionais, condições especiais, etc."></textarea>
+              </mat-form-field>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <div class="step-actions">
+          <button mat-raised-button color="primary" (click)="nextStep()" 
+                  [disabled]="!informacoesBasicasForm.valid">
+            Próximo
+            <mat-icon>navigate_next</mat-icon>
+          </button>
+        </div>
+      </form>
+    </mat-step>
+
+    <!-- Step 2: Itens da Cotação -->
+    <mat-step [stepControl]="itensForm" label="Itens">
+      <form [formGroup]="itensForm" class="step-form">
+        <mat-card class="step-card">
+          <mat-card-header>
+            <mat-card-title>
+              <mat-icon>list</mat-icon>
+              Itens da Cotação
+            </mat-card-title>
+            <mat-card-subtitle>
+              Adicione os produtos ou serviços que deseja cotar
+            </mat-card-subtitle>
+          </mat-card-header>
+          
+          <mat-card-content>
+            <!-- Tabela de Itens -->
+            <div class="items-table-container">
+              <table mat-table [dataSource]="itensArray.controls" class="items-table">
+                
+                <!-- Coluna Descrição -->
+                <ng-container matColumnDef="descricao">
+                  <th mat-header-cell *matHeaderCellDef>Descrição *</th>
+                  <td mat-cell *matCellDef="let item; let i = index">
+                    <mat-form-field appearance="outline" class="table-field">
+                      <input matInput [formControl]="item.get('descricao')" 
+                             placeholder="Descrição do item">
+                    </mat-form-field>
+                  </td>
+                </ng-container>
+
+                <!-- Coluna Quantidade -->
+                <ng-container matColumnDef="quantidade">
+                  <th mat-header-cell *matHeaderCellDef>Qtd *</th>
+                  <td mat-cell *matCellDef="let item; let i = index">
+                    <mat-form-field appearance="outline" class="table-field">
+                      <input matInput type="number" [formControl]="item.get('quantidade')" 
+                             min="1" placeholder="1">
+                    </mat-form-field>
+                  </td>
+                </ng-container>
+
+                <!-- Coluna Unidade -->
+                <ng-container matColumnDef="unidade">
+                  <th mat-header-cell *matHeaderCellDef>Unidade *</th>
+                  <td mat-cell *matCellDef="let item; let i = index">
+                    <mat-form-field appearance="outline" class="table-field">
+                      <mat-select [formControl]="item.get('unidade')">
+                        <mat-option *ngFor="let unidade of unidadeOptions" [value]="unidade.value">
+                          {{ unidade.label }}
+                        </mat-option>
+                      </mat-select>
+                    </mat-form-field>
+                  </td>
+                </ng-container>
+
+                <!-- Coluna Valor Estimado -->
+                <ng-container matColumnDef="valorEstimado">
+                  <th mat-header-cell *matHeaderCellDef>Valor Est. (R$)</th>
+                  <td mat-cell *matCellDef="let item; let i = index">
+                    <mat-form-field appearance="outline" class="table-field">
+                      <input matInput type="number" [formControl]="item.get('valorEstimado')" 
+                             min="0" step="0.01" placeholder="0,00">
+                    </mat-form-field>
+                  </td>
+                </ng-container>
+
+                <!-- Coluna Observações -->
+                <ng-container matColumnDef="observacoes">
+                  <th mat-header-cell *matHeaderCellDef>Observações</th>
+                  <td mat-cell *matCellDef="let item; let i = index">
+                    <mat-form-field appearance="outline" class="table-field">
+                      <input matInput [formControl]="item.get('observacoes')" 
+                             placeholder="Observações">
+                    </mat-form-field>
+                  </td>
+                </ng-container>
+
+                <!-- Coluna Ações -->
+                <ng-container matColumnDef="actions">
+                  <th mat-header-cell *matHeaderCellDef>Ações</th>
+                  <td mat-cell *matCellDef="let item; let i = index">
+                    <button mat-icon-button color="warn" (click)="removeItem(i)" 
+                            [disabled]="itensArray.length <= 1"
+                            matTooltip="Remover item">
+                      <mat-icon>delete</mat-icon>
+                    </button>
+                  </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+              </table>
+            </div>
+
+            <!-- Botão Adicionar Item -->
+            <div class="add-item-section">
+              <button mat-stroked-button (click)="addItem()" class="add-item-btn">
+                <mat-icon>add</mat-icon>
+                Adicionar Item
+              </button>
+            </div>
+
+            <!-- Resumo -->
+            <mat-divider></mat-divider>
+            <div class="items-summary">
+              <div class="summary-item">
+                <span class="label">Total de Itens:</span>
+                <span class="value">{{ itensArray.length }}</span>
+              </div>
+              <div class="summary-item">
+                <span class="label">Valor Total Estimado:</span>
+                <span class="value">{{ getValorTotalEstimado() | currency:'BRL':'symbol':'1.2-2' }}</span>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <div class="step-actions">
+          <button mat-stroked-button (click)="previousStep()">
+            <mat-icon>navigate_before</mat-icon>
+            Anterior
+          </button>
+          <button mat-raised-button color="primary" (click)="nextStep()" 
+                  [disabled]="!itensForm.valid || itensArray.length === 0">
+            Próximo
+            <mat-icon>navigate_next</mat-icon>
+          </button>
+        </div>
+      </form>
+    </mat-step>
+
+    <!-- Step 3: Seleção de Fornecedores -->
+    <mat-step [stepControl]="fornecedoresForm" label="Fornecedores">
+      <form [formGroup]="fornecedoresForm" class="step-form">
+        <mat-card class="step-card">
+          <mat-card-header>
+            <mat-card-title>
+              <mat-icon>business</mat-icon>
+              Seleção de Fornecedores
+            </mat-card-title>
+            <mat-card-subtitle>
+              Escolha os fornecedores que receberão a cotação
+            </mat-card-subtitle>
+          </mat-card-header>
+          
+          <mat-card-content>
+            <!-- Opção Enviar para Todos -->
+            <div class="send-all-option">
+              <mat-checkbox formControlName="enviarParaTodos">
+                Enviar para todos os fornecedores cadastrados
+              </mat-checkbox>
+              <p class="help-text">Marque esta opção para enviar automaticamente para todos os fornecedores da categoria selecionada</p>
+            </div>
+
+            <mat-divider></mat-divider>
+
+            <!-- Seleção Manual de Fornecedores -->
+            <div class="manual-selection" [class.disabled]="fornecedoresForm.get('enviarParaTodos')?.value">
+              <h3>Ou selecione fornecedores específicos:</h3>
+              
+              <!-- Campo de Busca -->
+              <mat-form-field appearance="outline" class="search-field">
+                <mat-label>Buscar fornecedores</mat-label>
+                <input matInput formControlName="fornecedorSearch" 
+                       [matAutocomplete]="auto" 
+                       placeholder="Digite o nome ou categoria">
+                <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFornecedor">
+                  <mat-option *ngFor="let fornecedor of filteredFornecedores | async; trackBy: trackByFornecedor" 
+                             [value]="fornecedor"
+                             [disabled]="!fornecedor.categorias || !fornecedor.categorias.includes(selectedCategoria?.id)"
+                             (onSelectionChange)="addFornecedor(fornecedor)">
+                    <div class="fornecedor-option">
+                      <div class="fornecedor-name">{{ fornecedor.nome }}</div>
+                      <div class="fornecedor-details">
+                        <span class="categoria">{{ fornecedor.categorias?.join(', ') }}</span>
+                        <span class="rating">
+                          <mat-icon class="star-icon">star</mat-icon>
+                          {{ fornecedor.rating }}
+                        </span>
+                      </div>
+                    </div>
+                  </mat-option>
+                </mat-autocomplete>
+              </mat-form-field>
+
+              <!-- Fornecedores Selecionados -->
+              <div class="selected-fornecedores" *ngIf="fornecedoresSelecionados.length > 0">
+                <h4>Fornecedores Selecionados ({{ fornecedoresSelecionados.length }}):</h4>
+                <div class="fornecedores-chips">
+                  <mat-chip-set>
+                    <mat-chip *ngFor="let fornecedor of fornecedoresSelecionados" 
+                             [removable]="true" 
+                             (removed)="removeFornecedor(fornecedor)">
+                      {{ fornecedor.nome }}
+                      <mat-icon matChipRemove>cancel</mat-icon>
+                    </mat-chip>
+                  </mat-chip-set>
+                </div>
+              </div>
+            </div>
+
+            <!-- Observações para Fornecedores -->
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Observações para Fornecedores (Opcional)</mat-label>
+              <textarea matInput formControlName="observacoesFornecedores" rows="3" 
+                       placeholder="Instruções especiais, condições de entrega, etc."></textarea>
+            </mat-form-field>
+          </mat-card-content>
+        </mat-card>
+
+        <div class="step-actions">
+          <button mat-stroked-button (click)="previousStep()">
+            <mat-icon>navigate_before</mat-icon>
+            Anterior
+          </button>
+          <button mat-raised-button color="primary" (click)="nextStep()" 
+                  [disabled]="!fornecedoresSelecionados.length && !fornecedoresForm.get('enviarParaTodos')?.value">
+            Próximo
+            <mat-icon>navigate_next</mat-icon>
+          </button>
+        </div>
+      </form>
+    </mat-step>
+
+    <!-- Step 4: Revisão -->
+    <mat-step [stepControl]="revisaoForm" label="Revisão">
+      <form [formGroup]="revisaoForm" class="step-form">
+        <mat-card class="step-card">
+          <mat-card-header>
+            <mat-card-title>
+              <mat-icon>preview</mat-icon>
+              Revisão da Cotação
+            </mat-card-title>
+            <mat-card-subtitle>
+              Revise todas as informações antes de enviar
+            </mat-card-subtitle>
+          </mat-card-header>
+          
+          <mat-card-content>
+            <!-- Resumo Informações Básicas -->
+            <div class="review-section">
+              <h3>Informações Básicas</h3>
+              <div class="review-grid">
+                <div class="review-item">
+                  <span class="label">Título:</span>
+                  <span class="value">{{ informacoesBasicasForm.get('titulo')?.value }}</span>
+                </div>
+                <div class="review-item">
+                  <span class="label">Categoria:</span>
+                  <span class="value">{{ getCategoriaLabel(informacoesBasicasForm.get('categoria')?.value) }}</span>
+                </div>
+                <div class="review-item">
+                  <span class="label">Data de Vencimento:</span>
+                  <span class="value">{{ informacoesBasicasForm.get('dataVencimento')?.value | date:'dd/MM/yyyy' }}</span>
+                </div>
+                <div class="review-item full-width">
+                  <span class="label">Descrição:</span>
+                  <span class="value">{{ informacoesBasicasForm.get('descricao')?.value }}</span>
+                </div>
+              </div>
+            </div>
+
+            <mat-divider></mat-divider>
+
+            <!-- Resumo Itens -->
+            <div class="review-section">
+              <h3>Itens da Cotação</h3>
+              <div class="items-review">
+                <div class="item-card" *ngFor="let item of itensArray.controls; let i = index">
+                  <div class="item-header">
+                    <span class="item-number">Item {{ i + 1 }}</span>
+                    <span class="item-value">{{ (item.get('quantidade')?.value * item.get('valorEstimado')?.value) | currency:'BRL':'symbol':'1.2-2' }}</span>
+                  </div>
+                  <div class="item-details">
+                    <p><strong>{{ item.get('descricao')?.value }}</strong></p>
+                    <p>Quantidade: {{ item.get('quantidade')?.value }} {{ getUnidadeLabel(item.get('unidade')?.value) }}</p>
+                    <p *ngIf="item.get('observacoes')?.value">Obs: {{ item.get('observacoes')?.value }}</p>
+                  </div>
+                </div>
+              </div>
+              <div class="total-review">
+                <strong>Total Estimado: {{ getValorTotalEstimado() | currency:'BRL':'symbol':'1.2-2' }}</strong>
+              </div>
+            </div>
+
+            <mat-divider></mat-divider>
+
+            <!-- Resumo Fornecedores -->
+            <div class="review-section">
+              <h3>Fornecedores</h3>
+              <div *ngIf="fornecedoresForm.get('enviarParaTodos')?.value" class="send-all-info">
+                <mat-icon>info</mat-icon>
+                <span>Será enviado para todos os fornecedores cadastrados na categoria</span>
+              </div>
+              <div *ngIf="!fornecedoresForm.get('enviarParaTodos')?.value && fornecedoresSelecionados.length > 0" class="selected-review">
+                <p><strong>{{ fornecedoresSelecionados.length }} fornecedores selecionados:</strong></p>
+                <div class="fornecedores-list">
+                  <span *ngFor="let fornecedor of fornecedoresSelecionados; let last = last">
+                    {{ fornecedor.nome }}<span *ngIf="!last">, </span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Confirmação -->
+            <div class="confirmation-section">
+              <mat-checkbox formControlName="confirmarEnvio">
+                Confirmo que revisei todas as informações e desejo enviar esta cotação
+              </mat-checkbox>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <div class="step-actions">
+          <button mat-stroked-button (click)="previousStep()">
+            <mat-icon>navigate_before</mat-icon>
+            Anterior
+          </button>
+          <button mat-raised-button color="primary" (click)="onSubmit()" 
+                  [disabled]="!revisaoForm.valid || isSaving">
+            <mat-icon *ngIf="!isSaving">send</mat-icon>
+            <mat-progress-spinner *ngIf="isSaving" diameter="20" mode="indeterminate"></mat-progress-spinner>
+            {{ isSaving ? 'Enviando...' : 'Enviar Cotação' }}
+          </button>
+        </div>
+      </form>
+    </mat-step>
+  </mat-stepper>
+</div>

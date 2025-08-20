@@ -1,0 +1,425 @@
+<div class="configuracoes-container">
+  <div class="page-header">
+    <h1 class="page-title">
+      <mat-icon>settings</mat-icon>
+      Configurações
+    </h1>
+    <p class="page-subtitle">Gerencie suas preferências e configurações do sistema</p>
+  </div>
+
+  <div class="configuracoes-content">
+    <mat-tab-group class="settings-tabs" animationDuration="300ms">
+      <!-- Aba Perfil -->
+      <mat-tab label="Perfil">
+        <ng-template matTabContent>
+          <div class="tab-content">
+            <mat-card class="settings-card">
+              <mat-card-header>
+                <mat-card-title>
+                  <mat-icon>person</mat-icon>
+                  Informações Pessoais
+                </mat-card-title>
+                <mat-card-subtitle>Atualize seus dados pessoais e de contato</mat-card-subtitle>
+              </mat-card-header>
+              
+              <mat-card-content>
+                <form [formGroup]="perfilForm" (ngSubmit)="onSavePerfil()" class="settings-form">
+                  <div class="form-grid">
+                    <mat-form-field appearance="outline">
+                      <mat-label>Nome Completo</mat-label>
+                      <input matInput formControlName="nome" placeholder="Seu nome completo">
+                      <mat-error *ngIf="perfilForm.get('nome')?.invalid && perfilForm.get('nome')?.touched">
+                        {{ getErrorMessage(perfilForm, 'nome') }}
+                      </mat-error>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline">
+                      <mat-label>E-mail</mat-label>
+                      <input matInput type="email" formControlName="email" placeholder="seu@email.com">
+                      <mat-icon matSuffix>email</mat-icon>
+                      <mat-error *ngIf="perfilForm.get('email')?.invalid && perfilForm.get('email')?.touched">
+                        {{ getErrorMessage(perfilForm, 'email') }}
+                      </mat-error>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline">
+                      <mat-label>Telefone</mat-label>
+                      <input matInput formControlName="telefone" placeholder="(11) 99999-9999">
+                      <mat-icon matSuffix>phone</mat-icon>
+                      <mat-error *ngIf="perfilForm.get('telefone')?.invalid && perfilForm.get('telefone')?.touched">
+                        {{ getErrorMessage(perfilForm, 'telefone') }}
+                      </mat-error>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline">
+                      <mat-label>Cargo</mat-label>
+                      <input matInput formControlName="cargo" placeholder="Seu cargo">
+                      <mat-icon matSuffix>work</mat-icon>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline">
+                      <mat-label>Departamento</mat-label>
+                      <mat-select formControlName="departamento">
+                        <mat-option *ngFor="let dept of departamentos" [value]="dept.value">
+                          {{ dept.label }}
+                        </mat-option>
+                      </mat-select>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline">
+                      <mat-label>Idioma</mat-label>
+                      <mat-select formControlName="idioma">
+                        <mat-option *ngFor="let idioma of idiomas" [value]="idioma.value">
+                          {{ idioma.label }}
+                        </mat-option>
+                      </mat-select>
+                    </mat-form-field>
+                  </div>
+
+                  <div class="form-actions">
+                    <button mat-raised-button color="primary" type="submit" [disabled]="loading">
+                      <mat-icon>save</mat-icon>
+                      Salvar Alterações
+                    </button>
+                  </div>
+                </form>
+              </mat-card-content>
+            </mat-card>
+          </div>
+        </ng-template>
+      </mat-tab>
+
+      <!-- Aba Hotel -->
+      <mat-tab label="Hotel">
+        <ng-template matTabContent>
+          <div class="tab-content">
+            <mat-card class="settings-card">
+              <mat-card-header>
+                <mat-card-title>
+                  <mat-icon>hotel</mat-icon>
+                  Dados do Hotel
+                </mat-card-title>
+                <mat-card-subtitle>Informações da sua propriedade hoteleira</mat-card-subtitle>
+              </mat-card-header>
+              
+              <mat-card-content>
+                <form [formGroup]="hotelForm" (ngSubmit)="onSaveHotel()" class="settings-form">
+                  <div class="form-grid">
+                    <mat-form-field appearance="outline">
+                      <mat-label>Nome do Hotel</mat-label>
+                      <input matInput formControlName="nomeHotel" placeholder="Nome da propriedade">
+                      <mat-error *ngIf="hotelForm.get('nomeHotel')?.invalid && hotelForm.get('nomeHotel')?.touched">
+                        {{ getErrorMessage(hotelForm, 'nomeHotel') }}
+                      </mat-error>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline">
+                      <mat-label>CNPJ</mat-label>
+                      <input matInput formControlName="cnpj" placeholder="00.000.000/0000-00">
+                      <mat-error *ngIf="hotelForm.get('cnpj')?.invalid && hotelForm.get('cnpj')?.touched">
+                        {{ getErrorMessage(hotelForm, 'cnpj') }}
+                      </mat-error>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline">
+                      <mat-label>Categoria</mat-label>
+                      <mat-select formControlName="categoria">
+                        <mat-option *ngFor="let categoria of categorias" [value]="categoria.value">
+                          {{ categoria.label }}
+                        </mat-option>
+                      </mat-select>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline" class="full-width">
+                      <mat-label>Endereço</mat-label>
+                      <input matInput formControlName="endereco" placeholder="Rua, número">
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline">
+                      <mat-label>Cidade</mat-label>
+                      <input matInput formControlName="cidade" placeholder="Cidade">
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline">
+                      <mat-label>Estado</mat-label>
+                      <input matInput formControlName="estado" placeholder="UF">
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline">
+                      <mat-label>CEP</mat-label>
+                      <input matInput formControlName="cep" placeholder="00000-000">
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline">
+                      <mat-label>Telefone</mat-label>
+                      <input matInput formControlName="telefone" placeholder="(11) 3333-4444">
+                      <mat-icon matSuffix>phone</mat-icon>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline">
+                      <mat-label>E-mail</mat-label>
+                      <input matInput type="email" formControlName="email" placeholder="contato@hotel.com">
+                      <mat-icon matSuffix>email</mat-icon>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline">
+                      <mat-label>Website</mat-label>
+                      <input matInput formControlName="website" placeholder="www.hotel.com">
+                      <mat-icon matSuffix>language</mat-icon>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline">
+                      <mat-label>Número de Quartos</mat-label>
+                      <input matInput type="number" formControlName="numeroQuartos" placeholder="150">
+                      <mat-icon matSuffix>bed</mat-icon>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline">
+                      <mat-label>Número de Funcionários</mat-label>
+                      <input matInput type="number" formControlName="numeroFuncionarios" placeholder="80">
+                      <mat-icon matSuffix>people</mat-icon>
+                    </mat-form-field>
+                  </div>
+
+                  <div class="form-actions">
+                    <button mat-raised-button color="primary" type="submit" [disabled]="loading">
+                      <mat-icon>save</mat-icon>
+                      Salvar Alterações
+                    </button>
+                  </div>
+                </form>
+              </mat-card-content>
+            </mat-card>
+          </div>
+        </ng-template>
+      </mat-tab>
+
+      <!-- Aba Notificações -->
+      <mat-tab label="Notificações">
+        <ng-template matTabContent>
+          <div class="tab-content">
+            <mat-card class="settings-card">
+              <mat-card-header>
+                <mat-card-title>
+                  <mat-icon>notifications</mat-icon>
+                  Preferências de Notificação
+                </mat-card-title>
+                <mat-card-subtitle>Configure como deseja receber notificações</mat-card-subtitle>
+              </mat-card-header>
+              
+              <mat-card-content>
+                <form [formGroup]="notificacoesForm" (ngSubmit)="onSaveNotificacoes()" class="settings-form">
+                  <div class="notification-sections">
+                    <!-- E-mail -->
+                    <div class="notification-section">
+                      <h3 class="section-title">
+                        <mat-icon>email</mat-icon>
+                        Notificações por E-mail
+                      </h3>
+                      <div class="notification-options">
+                        <mat-slide-toggle formControlName="emailCotacoes">
+                          <div class="toggle-content">
+                            <span class="toggle-title">Novas Cotações</span>
+                            <span class="toggle-description">Receber e-mail quando uma nova cotação for criada</span>
+                          </div>
+                        </mat-slide-toggle>
+                        
+                        <mat-slide-toggle formControlName="emailPropostas">
+                          <div class="toggle-content">
+                            <span class="toggle-title">Propostas Recebidas</span>
+                            <span class="toggle-description">Receber e-mail quando uma proposta for enviada</span>
+                          </div>
+                        </mat-slide-toggle>
+                        
+                        <mat-slide-toggle formControlName="emailRelatorios">
+                          <div class="toggle-content">
+                            <span class="toggle-title">Relatórios Semanais</span>
+                            <span class="toggle-description">Receber resumo semanal das atividades</span>
+                          </div>
+                        </mat-slide-toggle>
+                      </div>
+                    </div>
+
+                    <mat-divider class="section-divider"></mat-divider>
+
+                    <!-- Push -->
+                    <div class="notification-section">
+                      <h3 class="section-title">
+                        <mat-icon>notifications_active</mat-icon>
+                        Notificações Push
+                      </h3>
+                      <div class="notification-options">
+                        <mat-slide-toggle formControlName="pushCotacoes">
+                          <div class="toggle-content">
+                            <span class="toggle-title">Cotações</span>
+                            <span class="toggle-description">Notificações em tempo real sobre cotações</span>
+                          </div>
+                        </mat-slide-toggle>
+                        
+                        <mat-slide-toggle formControlName="pushPropostas">
+                          <div class="toggle-content">
+                            <span class="toggle-title">Propostas</span>
+                            <span class="toggle-description">Notificações em tempo real sobre propostas</span>
+                          </div>
+                        </mat-slide-toggle>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-actions">
+                    <button mat-raised-button color="primary" type="submit" [disabled]="loading">
+                      <mat-icon>save</mat-icon>
+                      Salvar Configurações
+                    </button>
+                  </div>
+                </form>
+              </mat-card-content>
+            </mat-card>
+          </div>
+        </ng-template>
+      </mat-tab>
+
+      <!-- Aba Integrações -->
+      <mat-tab label="Integrações">
+        <ng-template matTabContent>
+          <div class="tab-content">
+            <mat-card class="settings-card">
+              <mat-card-header>
+                <mat-card-title>
+                  <mat-icon>integration_instructions</mat-icon>
+                  Integrações Externas
+                </mat-card-title>
+                <mat-card-subtitle>Configure conexões com sistemas externos</mat-card-subtitle>
+              </mat-card-header>
+              
+              <mat-card-content>
+                <form [formGroup]="integracoesForm" (ngSubmit)="onSaveIntegracoes()" class="settings-form">
+                  <!-- API Apoio Cotações -->
+                  <div class="integration-section">
+                    <div class="integration-header">
+                      <mat-slide-toggle formControlName="apiApoioCotacoes">
+                        <div class="toggle-content">
+                          <span class="toggle-title">API Apoio Cotações</span>
+                          <span class="toggle-description">Integração com plataforma de 35mil+ fornecedores</span>
+                        </div>
+                      </mat-slide-toggle>
+                    </div>
+                    
+                    <div *ngIf="integracoesForm.get('apiApoioCotacoes')?.value" class="integration-config">
+                      <div class="form-grid">
+                        <mat-form-field appearance="outline">
+                          <mat-label>API Key</mat-label>
+                          <input matInput formControlName="apiKey" placeholder="Sua chave de API">
+                          <mat-icon matSuffix>key</mat-icon>
+                        </mat-form-field>
+
+                        <mat-form-field appearance="outline">
+                          <mat-label>Webhook URL</mat-label>
+                          <input matInput formControlName="webhookUrl" placeholder="https://seu-webhook.com">
+                          <mat-icon matSuffix>link</mat-icon>
+                        </mat-form-field>
+
+                        <mat-form-field appearance="outline">
+                          <mat-label>Frequência de Sincronização</mat-label>
+                          <mat-select formControlName="syncFrequency">
+                            <mat-option *ngFor="let freq of frequenciaSync" [value]="freq.value">
+                              {{ freq.label }}
+                            </mat-option>
+                          </mat-select>
+                        </mat-form-field>
+                      </div>
+                      
+                      <div class="integration-actions">
+                        <button type="button" mat-stroked-button (click)="onTestIntegration()">
+                          <mat-icon>wifi_protected_setup</mat-icon>
+                          Testar Conexão
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-actions">
+                    <button mat-raised-button color="primary" type="submit" [disabled]="loading">
+                      <mat-icon>save</mat-icon>
+                      Salvar Configurações
+                    </button>
+                  </div>
+                </form>
+              </mat-card-content>
+            </mat-card>
+          </div>
+        </ng-template>
+      </mat-tab>
+
+      <!-- Aba Segurança -->
+      <mat-tab label="Segurança">
+        <ng-template matTabContent>
+          <div class="tab-content">
+            <mat-card class="settings-card">
+              <mat-card-header>
+                <mat-card-title>
+                  <mat-icon>security</mat-icon>
+                  Configurações de Segurança
+                </mat-card-title>
+                <mat-card-subtitle>Gerencie a segurança da sua conta</mat-card-subtitle>
+              </mat-card-header>
+              
+              <mat-card-content>
+                <form [formGroup]="segurancaForm" (ngSubmit)="onSaveSeguranca()" class="settings-form">
+                  <!-- Alteração de Senha -->
+                  <div class="security-section">
+                    <h3 class="section-title">
+                      <mat-icon>lock</mat-icon>
+                      Alterar Senha
+                    </h3>
+                    <div class="form-grid">
+                      <mat-form-field appearance="outline">
+                        <mat-label>Senha Atual</mat-label>
+                        <input matInput type="password" formControlName="senhaAtual">
+                      </mat-form-field>
+
+                      <mat-form-field appearance="outline">
+                        <mat-label>Nova Senha</mat-label>
+                        <input matInput type="password" formControlName="novaSenha">
+                      </mat-form-field>
+
+                      <mat-form-field appearance="outline">
+                        <mat-label>Confirmar Nova Senha</mat-label>
+                        <input matInput type="password" formControlName="confirmarSenha">
+                      </mat-form-field>
+                    </div>
+                  </div>
+
+                  <mat-divider class="section-divider"></mat-divider>
+
+                  <!-- Autenticação -->
+                  <div class="security-section">
+                    <h3 class="section-title">
+                      <mat-icon>verified_user</mat-icon>
+                      Autenticação
+                    </h3>
+                    <div class="security-options">
+                      <mat-slide-toggle formControlName="twoFactorAuth">
+                        <div class="toggle-content">
+                          <span class="toggle-title">Autenticação de Dois Fatores</span>
+                          <span class="toggle-description">Adicione uma camada extra de segurança</span>
+                        </div>
+                      </mat-slide-toggle>
+                    </div>
+                  </div>
+
+                  <div class="form-actions">
+                    <button mat-raised-button color="primary" type="submit" [disabled]="loading">
+                      <mat-icon>save</mat-icon>
+                      Salvar Configurações
+                    </button>
+                  </div>
+                </form>
+              </mat-card-content>
+            </mat-card>
+          </div>
+        </ng-template>
+      </mat-tab>
+    </mat-tab-group>
+  </div>
+</div>

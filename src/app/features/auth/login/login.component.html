@@ -1,0 +1,152 @@
+<div class="login-container">
+  <div class="login-background">
+    <div class="background-pattern"></div>
+    <div class="background-overlay"></div>
+  </div>
+
+  <div class="login-content">
+    <!-- Logo e Branding -->
+    <div class="login-header">
+      <div class="logo">
+        <mat-icon class="logo-icon">hotel</mat-icon>
+        <h1 class="logo-text">SupplyINN</h1>
+      </div>
+      <p class="subtitle">Plataforma de E-procurement Hoteleiro</p>
+    </div>
+
+    <!-- Card de Login -->
+    <mat-card class="login-card">
+      <mat-card-header>
+        <mat-card-title>Bem-vindo de volta</mat-card-title>
+        <mat-card-subtitle>Faça login em sua conta</mat-card-subtitle>
+      </mat-card-header>
+
+      <mat-card-content>
+        <!-- Formulário de Login -->
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+          <!-- Campo E-mail -->
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>E-mail</mat-label>
+            <input 
+              matInput 
+              type="email" 
+              formControlName="email"
+              placeholder="seu@email.com"
+              autocomplete="email">
+            <mat-icon matSuffix>email</mat-icon>
+            <mat-error *ngIf="loginForm.get('email')?.invalid && loginForm.get('email')?.touched">
+              {{ getEmailErrorMessage() }}
+            </mat-error>
+          </mat-form-field>
+
+          <!-- Campo Senha -->
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Senha</mat-label>
+            <input 
+              matInput 
+              [type]="hidePassword ? 'password' : 'text'"
+              formControlName="password"
+              placeholder="Digite sua senha"
+              autocomplete="current-password">
+            <button 
+              mat-icon-button 
+              matSuffix 
+              type="button"
+              (click)="togglePasswordVisibility()"
+              [attr.aria-label]="'Mostrar senha'"
+              [attr.aria-pressed]="!hidePassword">
+              <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+            <mat-error *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">
+              {{ getPasswordErrorMessage() }}
+            </mat-error>
+          </mat-form-field>
+
+          <!-- Lembrar-me e Esqueci a senha -->
+          <div class="form-options">
+            <mat-checkbox formControlName="rememberMe" class="remember-me">
+              Lembrar-me
+            </mat-checkbox>
+            <button 
+              type="button" 
+              mat-button 
+              class="forgot-password"
+              (click)="onForgotPassword()">
+              Esqueci minha senha
+            </button>
+          </div>
+
+          <!-- Botão de Login -->
+          <button 
+            mat-raised-button 
+            color="primary" 
+            type="submit"
+            class="login-button full-width"
+            [disabled]="loading">
+            <mat-spinner *ngIf="loading" diameter="20" class="button-spinner"></mat-spinner>
+            <span *ngIf="!loading">Entrar</span>
+            <span *ngIf="loading">Entrando...</span>
+          </button>
+        </form>
+
+        <!-- Divider -->
+        <div class="divider">
+          <mat-divider></mat-divider>
+          <span class="divider-text">ou continue com</span>
+          <mat-divider></mat-divider>
+        </div>
+
+        <!-- Login Social -->
+        <div class="social-login">
+          <button 
+            mat-stroked-button 
+            class="social-button google"
+            (click)="loginWithGoogle()">
+            <mat-icon class="social-icon">account_circle</mat-icon>
+            Google
+          </button>
+          <button 
+            mat-stroked-button 
+            class="social-button microsoft"
+            (click)="loginWithMicrosoft()">
+            <mat-icon class="social-icon">business</mat-icon>
+            Microsoft
+          </button>
+        </div>
+      </mat-card-content>
+
+      <mat-card-actions class="card-actions">
+        <p class="signup-text">
+          Não tem uma conta?
+          <button 
+            mat-button 
+            color="primary"
+            (click)="onCreateAccount()">
+            Criar conta
+          </button>
+        </p>
+      </mat-card-actions>
+    </mat-card>
+
+    <!-- Informações de Demo -->
+    <div class="demo-info">
+      <mat-card class="demo-card">
+        <mat-card-content>
+          <h3>Conta de Demonstração</h3>
+          <p><strong>E-mail:</strong> admin&#64;supplyinn.com</p>
+          <p><strong>Senha:</strong> 123456</p>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Footer -->
+    <div class="login-footer">
+      <p>&copy; 2024 SupplyINN. Todos os direitos reservados.</p>
+      <div class="footer-links">
+        <a href="#" mat-button>Termos de Uso</a>
+        <a href="#" mat-button>Política de Privacidade</a>
+        <a href="#" mat-button>Suporte</a>
+      </div>
+    </div>
+  </div>
+</div>
